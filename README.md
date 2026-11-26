@@ -40,12 +40,25 @@ listen on eth1 filter filter_chain
 
 ## Filter
 The currently available filters:
+- [filter-report-events](#filter-report-events).
 - [filter-email-replace](#filter-email-replace).
+
+### filter-report-events
+This filter logs all supported report events and filter requests. By default, events are written to `stderr`.
+
+This filter accepts one optional argument to configure the output.
+- **--output** FILE - write events to FILE instead of `stderr`. If FILE already exists, new events are appended.
+
+Example configuration for `smtpd.conf`:
+```text
+filter "report_events" proc-exec "filter-report-events --output /var/log/smtpd-events.log"
+listen on eth0 filter report_events
+```
 
 ### filter-email-replace
 This filter will replace the email address of the sender and/or recipient to the given value.
 
-This filter accepts arguments to configure the replacements.
+This filter accepts two optional arguments to configure the replacements.
 - **--from** OLD:NEW - replace sender address **OLD** with **NEW**. Multiple replacements must be separated by '` `'
 (space). Use **\*:NEW** to replace all senders with **NEW**.
 - **--to** OLD:NEW - replace recipient address **OLD** with **NEW**. Multiple replacements must be separated by '` `'
