@@ -35,7 +35,7 @@ test = [
 ]
 
 [project.scripts]
-filter-email-replace = "opensmtpd_filters.email_replace:EmailReplaceFilter.start"
+filter-report-events = "opensmtpd_filters.report_events:main"
 filter-email-replace = "opensmtpd_filters.email_replace:main"
 
 [tool.setuptools.dynamic]
