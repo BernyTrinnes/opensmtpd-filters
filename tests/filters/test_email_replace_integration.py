@@ -140,9 +140,11 @@ def _build_protocol_lines_with_sender_and_multiple_rcpt_to(session_id: str, toke
 
 
 class TestEmailReplaceFilterIntegration:
-    """ Integration tests that run the email_replace_filter via subprocess with real pipe-based I/O. """
+    """ Integration tests that run ``EmailReplaceFilter`` in a subprocess with real pipe-based I/O. """
     
     def test_when_sender_matches_then_rewrite_response(self) -> None:
+        """ Verify a configured sender address is rewritten. """
+        
         session_id = "sess-from-001"
         token = "tok-from-001"
         original_sender = "old@example.com"
@@ -185,6 +187,8 @@ class TestEmailReplaceFilterIntegration:
             f"Expected rewrite with '{expected_replacement}', got '{last_result}'"
     
     def test_when_sender_does_not_match_then_proceed(self) -> None:
+        """ Verify a sender without a configured replacement proceeds unchanged. """
+        
         session_id = "sess-from-002"
         token = "tok-from-002"
         sender = "unmatched@example.com"
@@ -215,6 +219,8 @@ class TestEmailReplaceFilterIntegration:
         assert "proceed" in last_result, f"Expected 'proceed', got '{last_result}'"
     
     def test_when_recipient_matches_then_rewrite_response(self) -> None:
+        """ Verify a configured recipient address is rewritten. """
+        
         session_id = "sess-to-001"
         token = "tok-to-001"
         original_recipient = "dest@example.com"
@@ -252,6 +258,8 @@ class TestEmailReplaceFilterIntegration:
             f"Expected rewrite with '{expected_replacement}', got '{last_result}'"
     
     def test_when_both_sender_and_recipient_match_then_both_rewritten(self) -> None:
+        """ Verify matching sender and recipient addresses are both rewritten. """
+        
         session_id = "sess-both-001"
         token = "tok-both-001"
         sender = "old@example.com"
@@ -304,6 +312,8 @@ class TestEmailReplaceFilterIntegration:
             f"Expected recipient rewrite, got '{second_result}'"
     
     def test_wildcard_sender_replaces_all_addresses(self) -> None:
+        """ Verify a wildcard sender replacement applies to any sender. """
+        
         session_id = "sess-wildcard-from-001"
         token = "tok-wildcard-from-001"
         sender = "anyone@anydomain.com"
@@ -346,6 +356,8 @@ class TestEmailReplaceFilterIntegration:
             f"Expected rewrite with '{expected_replacement}', got '{last_result}'"
     
     def test_wildcard_recipient_replaces_all_addresses(self) -> None:
+        """ Verify a wildcard recipient replacement applies to any recipient. """
+        
         session_id = "sess-wildcard-to-001"
         token = "tok-wildcard-to-001"
         recipient = "anyone@anydomain.com"
@@ -383,6 +395,8 @@ class TestEmailReplaceFilterIntegration:
             f"Expected rewrite with '{expected_replacement}', got '{last_result}'"
     
     def test_wildcard_both_sender_and_recipient(self) -> None:
+        """ Verify wildcard replacements apply to both sender and recipient addresses. """
+        
         session_id = "sess-wildcard-both-001"
         token = "tok-wildcard-both-001"
         sender = "random_sender@unknown.com"
@@ -435,6 +449,8 @@ class TestEmailReplaceFilterIntegration:
             f"Expected recipient rewrite, got '{second_result}'"
     
     def test_when_recipient_does_not_match_then_proceed(self) -> None:
+        """ Verify a recipient without a configured replacement proceeds unchanged. """
+        
         session_id = "sess-to-002"
         token = "tok-to-002"
         recipient = "unmatched@example.com"
@@ -465,6 +481,8 @@ class TestEmailReplaceFilterIntegration:
         assert "proceed" in last_result, f"Expected 'proceed', got '{last_result}'"
     
     def test_when_both_sender_and_recipient_do_not_match_then_both_proceed(self) -> None:
+        """ Verify unmatched sender and recipient addresses both proceed unchanged. """
+        
         session_id = "sess-both-002"
         token = "tok-both-002"
         sender = "unmatched_sender@example.com"
@@ -512,6 +530,8 @@ class TestEmailReplaceFilterIntegration:
         assert "proceed" in second_result, f"Expected recipient proceed, got '{second_result}'"
     
     def test_multiple_recipients_one_matches_then_only_match_rewritten(self) -> None:
+        """ Verify only matching recipients are rewritten in a multi-recipient session. """
+        
         session_id = "sess-multi-to-001"
         token = "tok-multi-to-001"
         recipients = [
@@ -568,6 +588,8 @@ class TestEmailReplaceFilterIntegration:
         assert f"rewrite|{expected_dest3_replacement}" in third_result, f"Expected dest3 rewrite, got '{third_result}'"
     
     def test_multiple_recipients_none_match_then_all_proceed(self) -> None:
+        """ Verify all unmatched recipients proceed in a multi-recipient session. """
+        
         session_id = "sess-multi-to-002"
         token = "tok-multi-to-002"
         recipients = [
@@ -608,6 +630,8 @@ class TestEmailReplaceFilterIntegration:
             assert "proceed" in fr, f"Expected proceed for recipient {i + 1}, got '{fr}'"
     
     def test_multiple_senders_one_matches_then_only_match_rewritten(self) -> None:
+        """ Verify only matching senders are rewritten in a multi-sender session. """
+        
         session_id = "sess-multi-from-001"
         token = "tok-multi-from-001"
         senders = [
@@ -666,6 +690,8 @@ class TestEmailReplaceFilterIntegration:
             f"Expected sender3 rewrite, got '{third_result}'"
     
     def test_multiple_senders_none_match_then_all_proceed(self) -> None:
+        """ Verify all unmatched senders proceed in a multi-sender session. """
+        
         session_id = "sess-multi-from-002"
         token = "tok-multi-from-002"
         senders = [
@@ -706,6 +732,8 @@ class TestEmailReplaceFilterIntegration:
             assert "proceed" in fr, f"Expected proceed for sender {i + 1}, got '{fr}'"
     
     def test_multiple_senders_and_recipients_mixed_matches(self) -> None:
+        """ Verify matching sender and recipient addresses are rewritten independently. """
+        
         session_id = "sess-multi-both-001"
         token = "tok-multi-both-001"
         sender = "sender1@example.com"  # matches
@@ -767,6 +795,8 @@ class TestEmailReplaceFilterIntegration:
         assert "proceed" in third_result, f"Expected dest2 proceed, got '{third_result}'"
     
     def test_multiple_recipients_with_wildcard_explicit_and_fallback(self) -> None:
+        """ Verify explicit recipient replacements take precedence over wildcard fallback. """
+        
         session_id = "sess-wildcard-multi-to-001"
         token = "tok-wildcard-multi-to-001"
         recipients = [
@@ -829,6 +859,8 @@ class TestEmailReplaceFilterIntegration:
             f"Expected dest4 wildcard rewrite, got '{fourth_result}'"
     
     def test_multiple_senders_with_wildcard_explicit_and_fallback(self) -> None:
+        """ Verify explicit sender replacements take precedence over wildcard fallback. """
+        
         session_id = "sess-wildcard-multi-from-001"
         token = "tok-wildcard-multi-from-001"
         senders = [
@@ -887,6 +919,8 @@ class TestEmailReplaceFilterIntegration:
             f"Expected sender3 explicit rewrite, got '{third_result}'"
     
     def test_both_sender_and_recipient_with_wildcard_and_explicit_matches(self) -> None:
+        """ Verify explicit and wildcard replacements work together for senders and recipients. """
+        
         session_id = "sess-wildcard-both-multi-001"
         token = "tok-wildcard-both-multi-001"
         sender = "sender1@example.com"  # explicit match for --from
@@ -946,6 +980,8 @@ class TestEmailReplaceFilterIntegration:
             f"Expected dest2 wildcard rewrite, got '{third_result}'"
     
     def test_when_to_value_missing_colon_then_exit_error(self) -> None:
+        """ Verify malformed ``--to`` replacement values produce a command-line error. """
+        
         filter_script = textwrap.dedent('''\
             import sys
             sys.argv = ["email_replace_filter", "--to", "old@example.com"]
@@ -960,6 +996,8 @@ class TestEmailReplaceFilterIntegration:
         assert "Invalid replacement format" in result.stderr, f"Expected error message in stderr, got: {result.stderr}"
     
     def test_when_from_value_missing_colon_then_exit_error(self) -> None:
+        """ Verify malformed ``--from`` replacement values produce a command-line error. """
+        
         filter_script = textwrap.dedent('''\
             import sys
             sys.argv = ["email_replace_filter", "--from", "old@example.com"]
@@ -974,6 +1012,8 @@ class TestEmailReplaceFilterIntegration:
         assert "Invalid replacement format" in result.stderr, f"Expected error message in stderr, got: {result.stderr}"
     
     def test_when_second_from_value_missing_colon_then_exit_error(self) -> None:
+        """ Verify malformed later ``--from`` values produce a command-line error. """
+        
         filter_script = textwrap.dedent('''\
             import sys
             sys.argv = [
@@ -991,6 +1031,8 @@ class TestEmailReplaceFilterIntegration:
         assert "Invalid replacement format" in result.stderr, f"Expected error message in stderr, got: {result.stderr}"
     
     def test_when_to_old_address_not_email_then_exit_error(self) -> None:
+        """ Verify an invalid old address in ``--to`` is rejected. """
+        
         filter_script = textwrap.dedent('''\
             import sys
             sys.argv = ["email_replace_filter", "--to", "notanemail:new@example.com"]
@@ -1005,6 +1047,8 @@ class TestEmailReplaceFilterIntegration:
         assert "Invalid email address" in result.stderr, f"Expected error message in stderr, got: {result.stderr}"
     
     def test_when_to_new_address_not_email_then_exit_error(self) -> None:
+        """ Verify an invalid replacement address in ``--to`` is rejected. """
+        
         filter_script = textwrap.dedent('''\
             import sys
             sys.argv = ["email_replace_filter", "--to", "old@example.com:not-an-email"]
@@ -1019,6 +1063,8 @@ class TestEmailReplaceFilterIntegration:
         assert "Invalid email address" in result.stderr, f"Expected error message in stderr, got: {result.stderr}"
     
     def test_when_from_old_address_not_email_then_exit_error(self) -> None:
+        """ Verify an invalid old address in ``--from`` is rejected. """
+        
         filter_script = textwrap.dedent('''\
             import sys
             sys.argv = ["email_replace_filter", "--from", "notanemail:new@example.com"]
@@ -1033,6 +1079,8 @@ class TestEmailReplaceFilterIntegration:
         assert "Invalid email address" in result.stderr, f"Expected error message in stderr, got: {result.stderr}"
     
     def test_when_wildcard_as_new_address_then_exit_error(self) -> None:
+        """ Verify a wildcard replacement address is rejected. """
+        
         filter_script = textwrap.dedent('''\
             import sys
             sys.argv = ["email_replace_filter", "--to", "old@example.com:*"]
@@ -1048,6 +1096,8 @@ class TestEmailReplaceFilterIntegration:
         assert "Invalid email address" in result.stderr, f"Expected error message in stderr, got: {result.stderr}"
     
     def test_when_localhost_email_then_success(self) -> None:
+        """ Verify localhost email addresses are accepted by the command-line parser. """
+        
         filter_script = textwrap.dedent('''\
             import sys
             sys.argv = ["email_replace_filter", "--from", "me@localhost:you@localhost"]
@@ -1067,6 +1117,8 @@ class TestEmailReplaceFilterIntegration:
             f"Expected zero exit code for localhost email, got {result.returncode}. Stderr: {result.stderr}"
     
     def test_when_ip_address_domain_email_then_success(self) -> None:
+        """ Verify IP-address domains are accepted by the command-line parser. """
+        
         filter_script = textwrap.dedent('''\
             import sys
             sys.argv = ["email_replace_filter", "--to", "user@127.0.0.1:admin@192.168.1.1"]

@@ -35,7 +35,7 @@ class FilterEngine:
         
         self._channel_in = open_in(sys.stdin.fileno(), "rt", 1, "iso-8859-1") # pylint: disable=consider-using-with
         self._channel_out = open_out(sys.stdout.fileno(), "wt", 1, "iso-8859-1") # pylint: disable=consider-using-with
-        self._channel_err = open_err(sys.stderr.fileno(), "wt", 1, encoding="utf8") # pylint: disable=consider-using-with
+        self._channel_err = open_err(sys.stderr.fileno(), "wt", 1, "utf8") # pylint: disable=consider-using-with
         self._processors: dict[str, Callable] = { }
         self._session_contexts: dict[str, Any] = { }
         
