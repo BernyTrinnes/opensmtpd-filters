@@ -37,3 +37,37 @@ listen on eth0 filter filter_name2
 # Apply the filter chain
 listen on eth1 filter filter_chain
 ```
+
+## Filter
+The currently available filters:
+- [filter-email-replace](#filter-email-replace).
+
+### filter-email-replace
+This filter will replace the email address of the sender and/or recipient to the given value.
+
+This filter accepts arguments to configure the replacements.
+- **--from** OLD:NEW - replace sender address **OLD** with **NEW**. Multiple replacements must be separated by '` `'
+(space). Use **\*:NEW** to replace all senders with **NEW**.
+- **--to** OLD:NEW - replace recipient address **OLD** with **NEW**. Multiple replacements must be separated by '` `'
+(space). Use **\*:NEW** to replace all recipients with **NEW**.
+
+Example configuration for `smtpd.conf`:
+```text
+# Replace a specific sender address
+filter "email_replace" proc-exec "filter-email-replace --from old@example.com:new@example.com"
+
+# Replace a specific recipient address
+filter "email_replace" proc-exec "filter-email-replace --to old@example.com:new@example.com"
+
+# Replace both sender and recipient
+filter "email_replace" proc-exec "filter-email-replace --from old@example.com:new@example.com --to dest@example.com:target@example.com"
+
+# Replace all sender addresses with a wildcard
+filter "email_replace" proc-exec "filter-email-replace --from *:new@example.com"
+
+# Replace multiple recipient addresses
+filter "email_replace" proc-exec "filter-email-replace --to old1@example.com:new1@example.com old2@example.com:new2@example.com old3@example.com:new1@example.com"
+
+# Apply the filter
+listen on eth0 filter email_replace
+```

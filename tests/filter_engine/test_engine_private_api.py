@@ -512,7 +512,6 @@ class TestFilterEnginePrivateAPISendFilterResponse:
         ])
     
     def test_when_send_with_reject_decision_then_payload_contains_message(self) -> None:
-        """Sending a reject decision includes the full message in payload."""
         protocol_prefix = _make_protocol_prefix(Event.CONNECT, Stream.FILTER)
         protocol_prefix.token = "abc123"
         
