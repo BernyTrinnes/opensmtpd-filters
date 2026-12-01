@@ -121,8 +121,9 @@ class TestReportEventsFilter:
         monkeypatch.setattr(sys, "argv", ["filter-report-events"])
         mocked_stderr.fileno.return_value = 2
         
+        report_events_filter = ReportEventsFilter()
         with pytest.raises(FilterEngineException) as exception:
-            ReportEventsFilter().filter()
+            report_events_filter.filter()
         
         assert isinstance(exception.value.__cause__, ValueError)
 
@@ -135,8 +136,9 @@ class TestReportEventsFilter:
         engine = Mock()
         mocked_filter_engine.return_value = engine
         
+        report_events_filter = ReportEventsFilter()
         with pytest.raises(FilterEngineException) as exception:
-            ReportEventsFilter().filter()
+            report_events_filter.filter()
         
         assert isinstance(exception.value.__cause__, OSError)
         mocked_open.assert_called_once_with("events.log", "at", 1, "utf8")
