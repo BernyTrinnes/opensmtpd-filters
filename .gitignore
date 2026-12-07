@@ -293,3 +293,6 @@ cmake-build-*/
 
 # JIRA plugin
 atlassian-ide-plugin.xml
+
+### Jenkins build resources ###
+results/
