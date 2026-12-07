@@ -2,6 +2,8 @@
 
 @Library('microdots-shared-library') _
 
+import org.jenkinsci.plugins.pipeline.modeldefinition.Utils
+
 setBuildProperties()
 
 try {
@@ -15,9 +17,10 @@ try {
                   env.GIT_BRANCH = scmVars.GIT_BRANCH
 
                   // Change the version of the package, if needed
-                  if (!(scmVars.GIT_BRANCH ==~ /main|master|develop/)) {
+                  if (!(scmVars.GIT_BRANCH ==~ /main|master/)) {
                      def content = readFile 'src/opensmtpd_filters/__init__.py'
                      content = content.replaceAll(/"(.+)"/, "\"\$1+${env.BUILD_NUMBER}\"")
+                     echo "Setting the version to '${content.split('"')[1]}'."
                      writeFile file: 'src/opensmtpd_filters/__init__.py', text: content
                   }
                }
@@ -60,14 +63,28 @@ try {
                   }
                }
 
+               // Skip the creation and upload of the packages, if the build is triggered from a release branch
+               def skipStage = env.GIT_BRANCH.startsWith('release/')
                // Create artefact and upload it to Nexus
                stage("CI: Python Build - Create Package") {
+                  if (skipStage) {
+                     echo "Skipping the stage - branch ${GIT_BRANCH}."
+                     Utils.markStageSkippedForConditional(STAGE_NAME)
+                     return
+                  }
+
                   withPython(tool: 'Python-3.12', uv: true, uvVersion: 'latest', venv: '.venv') {
                      sh 'uv pip install build'
                      sh 'python -m build --outdir results --wheel .'
                   }
                }
                stage("CI: Python Build - Upload package") {
+                  if (skipStage) {
+                     echo "Skipping the stage - branch ${GIT_BRANCH}."
+                     Utils.markStageSkippedForConditional(STAGE_NAME)
+                     return
+                  }
+
                   withPython(tool: 'Python-3.12', uv: true, uvVersion: 'latest', venv: '.venv') {
                      withCredentials([usernamePassword(credentialsId: 'e53babfa-9a58-409e-98fc-1f8304c41e8f', passwordVariable: 'NEXUS3_PASS', usernameVariable: 'NEXUS3_USER')]) {
                         sh 'uv pip install twine'
