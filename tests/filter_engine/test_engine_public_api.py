@@ -50,9 +50,10 @@ class TestFilterEnginePublicAPI:
             line
         ]
         
-        with pytest.raises(FilterEngineException) as context:
-            with self.suspend_capture:
-                filter_engine = FilterEngine()
+        with self.suspend_capture:
+            filter_engine = FilterEngine()
+            
+            with pytest.raises(FilterEngineException) as context:
                 filter_engine.receive()
         
         assert isinstance(context.value, FilterEngineException)
@@ -91,9 +92,10 @@ class TestFilterEnginePublicAPI:
     def test_when_send_and_line_invalid_then_exception_is_raised(self, line: str) -> None:
         self.channel_in.return_value.readline.return_value = FilterEngine.CONFIGURATION_READY
         
-        with pytest.raises(FilterEngineException) as context:
-            with self.suspend_capture:
-                filter_engine = FilterEngine()
+        with self.suspend_capture:
+            filter_engine = FilterEngine()
+            
+            with pytest.raises(FilterEngineException) as context:
                 filter_engine.send(line)
         
         assert isinstance(context.value, FilterEngineException)
@@ -134,9 +136,10 @@ class TestFilterEnginePublicAPI:
             event: Event) -> None:
         self.channel_in.return_value.readline.return_value = FilterEngine.CONFIGURATION_READY
         
-        with pytest.raises(FilterEngineException) as context:
-            with self.suspend_capture:
-                filter_engine = FilterEngine()
+        with self.suspend_capture:
+            filter_engine = FilterEngine()
+            
+            with pytest.raises(FilterEngineException) as context:
                 filter_engine.register_processor(stream, event, lambda _: _)
         
         if not stream:
@@ -176,10 +179,11 @@ class TestFilterEnginePublicAPI:
     def test_when_register_processor_with_already_registered_stream_or_event_called_then_exception_raised(self) -> None:
         self.channel_in.return_value.readline.return_value = FilterEngine.CONFIGURATION_READY
         
-        with pytest.raises(FilterEngineException) as context:
-            with self.suspend_capture:
-                filter_engine = FilterEngine()
-                filter_engine.register_processor(Stream.REPORT, Event.LINK_CONNECT, lambda _: _)
+        with self.suspend_capture:
+            filter_engine = FilterEngine()
+            filter_engine.register_processor(Stream.REPORT, Event.LINK_CONNECT, lambda _: _)
+            
+            with pytest.raises(FilterEngineException) as context:
                 filter_engine.register_processor(Stream.REPORT, Event.LINK_CONNECT, lambda _: _)
         
         assert isinstance(context.value, FilterEngineException)
@@ -197,9 +201,10 @@ class TestFilterEnginePublicAPI:
             InterruptedError("test invalid protocol")
         ]
         
-        with pytest.raises(InterruptedError) as context:
-            with self.suspend_capture:
-                filter_engine = FilterEngine()
+        with self.suspend_capture:
+            filter_engine = FilterEngine()
+            
+            with pytest.raises(InterruptedError) as context:
                 filter_engine.filter_loop()
         
         assert isinstance(context.value, InterruptedError)
@@ -220,9 +225,10 @@ class TestFilterEnginePublicAPI:
             InterruptedError("test invalid stream")
         ]
         
-        with pytest.raises(InterruptedError) as context:
-            with self.suspend_capture:
-                filter_engine = FilterEngine()
+        with self.suspend_capture:
+            filter_engine = FilterEngine()
+            
+            with pytest.raises(InterruptedError) as context:
                 filter_engine.filter_loop()
         
         assert isinstance(context.value, InterruptedError)
@@ -244,9 +250,10 @@ class TestFilterEnginePublicAPI:
             InterruptedError("test report stream")
         ]
         
-        with pytest.raises(InterruptedError) as context:
-            with self.suspend_capture:
-                filter_engine = FilterEngine()
+        with self.suspend_capture:
+            filter_engine = FilterEngine()
+            
+            with pytest.raises(InterruptedError) as context:
                 filter_engine.filter_loop()
         
         assert isinstance(context.value, InterruptedError)
@@ -268,9 +275,10 @@ class TestFilterEnginePublicAPI:
             InterruptedError("test filter stream")
         ]
         
-        with pytest.raises(InterruptedError) as context:
-            with self.suspend_capture:
-                filter_engine = FilterEngine()
+        with self.suspend_capture:
+            filter_engine = FilterEngine()
+            
+            with pytest.raises(InterruptedError) as context:
                 filter_engine.filter_loop()
         
         assert isinstance(context.value, InterruptedError)
@@ -290,11 +298,12 @@ class TestFilterEnginePublicAPI:
             InterruptedError("test session context set")
         ]
         
-        with pytest.raises(InterruptedError) as context:
-            with self.suspend_capture:
-                filter_engine = FilterEngine()
-                filter_engine._session_contexts = { 'test': "123456" }
-                filter_engine.track_session_context()
+        with self.suspend_capture:
+            filter_engine = FilterEngine()
+            filter_engine._session_contexts = { 'test': "123456" }
+            filter_engine.track_session_context()
+            
+            with pytest.raises(InterruptedError) as context:
                 filter_engine.filter_loop()
         
         assert isinstance(context.value, InterruptedError)
@@ -320,10 +329,11 @@ class TestFilterEnginePublicAPI:
             InterruptedError("test session context unset")
         ]
         
-        with pytest.raises(InterruptedError) as context:
-            with self.suspend_capture:
-                filter_engine = FilterEngine()
-                filter_engine.track_session_context()
+        with self.suspend_capture:
+            filter_engine = FilterEngine()
+            filter_engine.track_session_context()
+            
+            with pytest.raises(InterruptedError) as context:
                 filter_engine.filter_loop()
         
         assert isinstance(context.value, InterruptedError)
@@ -343,10 +353,11 @@ class TestFilterEnginePublicAPI:
             InterruptedError("test register message body filter")
         ]
         
-        with pytest.raises(InterruptedError) as context:
-            with self.suspend_capture:
-                filter_engine = FilterEngine()
-                filter_engine.register_message_body_filter(lambda _: _)
+        with self.suspend_capture:
+            filter_engine = FilterEngine()
+            filter_engine.register_message_body_filter(lambda _: _)
+            
+            with pytest.raises(InterruptedError) as context:
                 filter_engine.filter_loop()
         
         assert isinstance(context.value, InterruptedError)

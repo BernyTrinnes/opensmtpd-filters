@@ -41,6 +41,9 @@ filter-email-replace = "opensmtpd_filters.email_replace:main"
 [tool.setuptools.dynamic]
 version = { attr = "opensmtpd_filters.__version__" }
 
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
 [tool.coverage.run]
 branch = true
 parallel = true

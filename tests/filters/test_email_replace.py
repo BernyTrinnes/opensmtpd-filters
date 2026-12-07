@@ -286,8 +286,9 @@ class TestEmailReplaceFilterFilter:
     def test_when_no_arguments_then_exit(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(sys, "argv", ["email_replace"])
         
+        email_replace_filter = EmailReplaceFilter()
         with pytest.raises(SystemExit) as context:
-            EmailReplaceFilter().filter()
+            email_replace_filter.filter()
         
         assert isinstance(context.value, SystemExit)
         assert str(context.value) == "1", f"Expected exit code 1, got {str(context.value)}"

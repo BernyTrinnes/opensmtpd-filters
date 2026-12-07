@@ -2,14 +2,13 @@ from typing import Generator
 from unittest.mock import Mock
 
 import pytest
-from pytest import Config
 from pytest_mock import MockerFixture
 
 from opensmtpd_filters.filter_engine import FilterEngine
 
 
 @pytest.fixture(scope="class", autouse=True)
-def suspend_capture(pytestconfig: Config, request) -> None:
+def suspend_capture(pytestconfig: pytest.Config, request) -> None:
     """ Automatically applied Pytest fixture to suppress the stdout/sdtin capture during the tests. """
     
     
