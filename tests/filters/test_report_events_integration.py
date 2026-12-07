@@ -41,13 +41,8 @@ class TestReportEventsFilterIntegration:
         
         output_path = tmp_path / "events.log"
         output_path.write_text("existing contents\n", encoding="utf-8")
-        result = subprocess.run(
-            [sys.executable, "-c", _filter_script(), "--output", str(output_path)],
-            input="\n".join(_build_protocol_lines()) + "\n",
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
+        result = subprocess.run([sys.executable, "-c", _filter_script(), "--output", str(output_path)],
+            input="\n".join(_build_protocol_lines()) + "\n", capture_output=True, text=True, timeout=10)
         
         assert result.returncode == 0, f"Filter engine stderr: {result.stderr}"
         output_lines = result.stdout.splitlines()
@@ -68,13 +63,8 @@ class TestReportEventsFilterIntegration:
         """ Verify events are written to stderr when no output file is configured. """
         
         protocol_lines = _build_protocol_lines()[:5]
-        result = subprocess.run(
-            [sys.executable, "-c", _filter_script()],
-            input="\n".join(protocol_lines) + "\n",
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
+        result = subprocess.run([sys.executable, "-c", _filter_script()],
+            input="\n".join(protocol_lines) + "\n", capture_output=True, text=True, timeout=10)
         
         assert result.returncode == 0, f"Filter engine stderr: {result.stderr}"
         assert "report|link-connect|session-id|" in result.stderr
